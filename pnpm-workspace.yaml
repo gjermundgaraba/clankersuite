@@ -2,11 +2,13 @@ packages:
   - apps/*
   - packages/*
 
+allowBuilds:
+  esbuild: true
 catalogMode: prefer
 saveExact: true
 
 catalog:
-  "@clanker-stuff/oxlint-config": 0.5.1
+  "@clanker-stuff/oxlint-config": 0.6.1
   "@codemirror/commands": 6.11.2
   "@codemirror/lang-markdown": 6.5.2
   "@codemirror/language": 6.13.1
@@ -14,7 +16,9 @@ catalog:
   "@codemirror/state": 6.7.6
   "@codemirror/view": 6.44.2
   "@effect/platform-browser": 4.1.7
-  "@effect/tsgo": 0.73.7
+  "@effect/platform-node": 4.1.7
+  "@effect/platform-node-shared": 4.1.7
+  "@effect/tsgo": 0.74.1
   "@effect/vitest": 4.1.7
   "@foldkit/markdown": 0.15.1
   "@foldkit/oxlint-plugin": 0.15.4
@@ -22,22 +26,24 @@ catalog:
   "@foldkit/vite-plugin": 0.29.1
   "@lezer/common": 1.5.7
   "@lezer/markdown": 1.8.2
-  "@terrazzo/cli": 2.10.0
-  "@terrazzo/parser": 2.10.0
-  "@terrazzo/plugin-css": 2.10.0
-  "@types/node": 26.6.6
+  "@terrazzo/cli": 2.11.0
+  "@terrazzo/parser": 2.11.0
+  "@terrazzo/plugin-css": 2.11.0
+  "@types/node": 26.6.11
   diff: 9.0.0
   effect: 4.1.7
   foldkit: 0.171.0
   happy-dom: 21.0.4
   playwright: 1.65.1
   typescript: 7.0.2
-  ultracite: 8.3.0
+  ultracite: 8.3.1
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vite-plus: 1.8.0
   vitest: 5.1.1
 overrides:
   vite@*: "catalog:"
+  "@effect/platform-node": "catalog:"
+  "@effect/platform-node-shared": "catalog:"
   vitest@*: "catalog:"
 peerDependencyRules:
   allowAny:
