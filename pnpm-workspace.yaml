@@ -2,6 +2,8 @@ packages:
   - apps/*
   - packages/*
 
+allowBuilds:
+  esbuild: true
 catalogMode: prefer
 saveExact: true
 
@@ -24,9 +26,9 @@ catalog:
   "@foldkit/vite-plugin": 0.29.1
   "@lezer/common": 1.5.7
   "@lezer/markdown": 1.8.2
-  "@terrazzo/cli": 2.10.0
-  "@terrazzo/parser": 2.10.0
-  "@terrazzo/plugin-css": 2.10.0
+  "@terrazzo/cli": 2.11.0
+  "@terrazzo/parser": 2.11.0
+  "@terrazzo/plugin-css": 2.11.0
   "@types/node": 26.6.11
   diff: 9.0.0
   effect: 4.1.7
