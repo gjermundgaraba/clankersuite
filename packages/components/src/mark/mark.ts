@@ -1,8 +1,8 @@
 import { Button as UiButton } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import { pressedAttribute } from "../button/button.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 
 export type ViewConfig<Message> = Readonly<{
   /** Says what the mark means: its accessible name and its tip. */

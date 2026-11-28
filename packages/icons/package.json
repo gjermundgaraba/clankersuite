@@ -1,7 +1,7 @@
 {
   "name": "@gjermundgaraba/icons",
   "version": "0.9.3",
-  "description": "The glyphs of the gjermundgaraba design system: 16px line icons as Foldkit views.",
+  "description": "The glyphs of the gjermundgaraba design system: 16px line icons as Effect UI view functions.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -32,16 +32,16 @@
     "prepack": "vp pack"
   },
   "devDependencies": {
-    "@foldkit/vite-plugin": "catalog:",
+    "@effect/ui": "catalog:",
+    "@effect/vitest": "catalog:",
     "effect": "catalog:",
-    "foldkit": "catalog:",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "effect": "~4.1.0",
-    "foldkit": ">=0.170.0 <0.172.0"
+    "@effect/ui": "0.0.0",
+    "effect": "~4.1.0"
   }
 }

@@ -1,9 +1,9 @@
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import { Match, Schema } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import type { Attributes } from "../attributes/attributes.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 
 /** `Warn`: amber, a question or a stop. `Error`: red, refused or failed. `Ok`: a committed
  *  change, in the accent. `Quiet`: grey, nothing wrong. */

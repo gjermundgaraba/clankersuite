@@ -1,8 +1,8 @@
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import type { Attributes } from "../attributes/attributes.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as IconButton from "../icon-button/icon-button.ts";
 import { titleId } from "../panel/panel.ts";
 import { slotView } from "../slot/slot.ts";

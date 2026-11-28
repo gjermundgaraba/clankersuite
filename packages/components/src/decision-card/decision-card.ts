@@ -1,10 +1,10 @@
 import { Button as UiButton, Progress as UiProgress } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import { Array } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import type { KeyHintConfig } from "../button/button.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as KeyHint from "../key-hint/key-hint.ts";
 import { slotView } from "../slot/slot.ts";
 

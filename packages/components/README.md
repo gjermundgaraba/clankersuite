@@ -26,7 +26,7 @@ The views ship branded for Foldkit's view identity, so the app's build needs onl
 import "@gjermundgaraba/components/clankersuite.css";
 ```
 
-Every class the stylesheet styles starts with `gg-`, and every attribute it reads with `data-gg-`. Glyphs come from `@gjermundgaraba/icons`: `import { Glyph } from "@gjermundgaraba/icons"`.
+Every class the stylesheet styles starts with `gg-`, and every attribute it reads with `data-gg-`. Glyphs come from `@gjermundgaraba/icons`, which is on Effect UI; until the components move too, a component draws them through its own Foldkit copy, and an application on Foldkit has no glyph view of its own.
 
 The stylesheet follows the reader's colour scheme. `Scheme.SchemeSwitch` lets them pin one, and `schemeScript` applies it before first paint; write it into the head:
 

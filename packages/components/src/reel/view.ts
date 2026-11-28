@@ -1,4 +1,3 @@
-import { Glyph } from "@gjermundgaraba/icons";
 import { Array, Equal, Match, Number, Option, Order, Record } from "effect";
 import type { Attribute, Html, HtmlBuilder } from "foldkit/html";
 import { defineView } from "foldkit/submodel";
@@ -10,6 +9,7 @@ import {
   liftStyle,
   splitterAttributes,
 } from "../drag/drag.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as IconButton from "../icon-button/icon-button.ts";
 import { isPlain } from "../keys/keys.ts";
 import { fill } from "../locale/locale.ts";

@@ -1,44 +1,37 @@
-import type { Html, HtmlBuilder } from "foldkit/html";
+import type { Html } from "@effect/ui/html";
 
 import { glyphs } from "./glyphs.ts";
 import type { GlyphName } from "./glyphs.ts";
-
-export { glyphs } from "./glyphs.ts";
 
 const DRAWN_GRID = 24;
 const PRINTED_SIZE = 16;
 const LINE_WIDTH_PX = 1.5;
 
-export type ViewConfig = Readonly<{
-  name: GlyphName;
-}>;
-
 /** One glyph from the inventory: a 16px line drawing in `currentColor`. Decorative: label the
- *  control that holds it. */
-export const view = <Message>(
-  config: ViewConfig,
-  h: HtmlBuilder<Message>
-): Html => {
-  const { stroke, fill } = glyphs[config.name];
+ *  control that holds it. Returns the `<svg>` builder, so a caller can chain on it. */
+export const Glyph = <M>(
+  h: Pick<Html.H<M>, "svg" | "path">,
+  options: { readonly name: GlyphName }
+) => {
+  const { stroke, fill } = glyphs[options.name];
 
-  return h.svg(
-    [
-      h.ViewBox(`0 0 ${DRAWN_GRID} ${DRAWN_GRID}`),
-      h.Width(`${PRINTED_SIZE}`),
-      h.Height(`${PRINTED_SIZE}`),
-      h.Fill("none"),
-      h.Stroke("currentColor"),
-      h.StrokeWidth(`${(LINE_WIDTH_PX * DRAWN_GRID) / PRINTED_SIZE}`),
-      h.StrokeLinecap("round"),
-      h.StrokeLinejoin("round"),
-      h.AriaHidden(true),
-      h.Class("gg-icon"),
-    ],
-    [
-      ...(stroke === undefined ? [] : [h.path([h.D(stroke)])]),
-      ...(fill === undefined
-        ? []
-        : [h.path([h.D(fill), h.Fill("currentColor")])]),
-    ]
-  );
+  return h.svg
+    .class("gg-icon")
+    .attrs({
+      viewBox: `0 0 ${DRAWN_GRID} ${DRAWN_GRID}`,
+      width: `${PRINTED_SIZE}`,
+      height: `${PRINTED_SIZE}`,
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": `${(LINE_WIDTH_PX * DRAWN_GRID) / PRINTED_SIZE}`,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "aria-hidden": "true",
+    })
+    .children(
+      stroke === undefined ? undefined : h.path.attr("d", stroke),
+      fill === undefined
+        ? undefined
+        : h.path.attrs({ d: fill, fill: "currentColor" })
+    );
 };

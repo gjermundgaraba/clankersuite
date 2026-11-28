@@ -22,13 +22,14 @@ import {
   TitleField,
   Wordmark,
 } from "@gjermundgaraba/components";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import { Array, Effect, Option, Schema } from "effect";
 import { Command, Subscription, Update } from "foldkit";
 import type { Html, HtmlBuilder } from "foldkit/html";
 import { defineMessageUnion } from "foldkit/message";
 import { modifyFields } from "foldkit/struct";
+
+import * as Glyph from "../../foldkit-glyph/foldkit-glyph.ts";
 
 const Task = Schema.Literals([
   "Quarterly taxes",

@@ -1,7 +1,8 @@
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import { Array } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
+
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 
 export type ViewConfig = Readonly<{
   /** What is missing (`"Nothing queued"`). */

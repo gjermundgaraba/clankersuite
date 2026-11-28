@@ -1,5 +1,4 @@
 import { Input as UiInput } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import { Array, Effect, Order, Schema } from "effect";
 import type {
@@ -12,6 +11,7 @@ import { defineMessageUnion } from "foldkit/message";
 import * as Mount from "foldkit/mount";
 
 import type { Attributes } from "../attributes/attributes.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 
 const errorId = (id: string): string => `${id}-error`;
 

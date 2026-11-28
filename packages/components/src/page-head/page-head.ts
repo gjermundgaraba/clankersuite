@@ -1,7 +1,7 @@
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import type { Attribute, Html, HtmlBuilder } from "foldkit/html";
 
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import { slotView } from "../slot/slot.ts";
 
 export type ViewConfig<Message = never> = Readonly<{

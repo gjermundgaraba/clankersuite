@@ -1,10 +1,10 @@
 import { Button as UiButton } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import type { Attributes } from "../attributes/attributes.ts";
 import type { KeyHintConfig } from "../button/button.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import { keyLabel } from "../key-hint/key-label.ts";
 
 export type ViewConfig<Message> = Readonly<{

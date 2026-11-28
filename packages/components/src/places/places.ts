@@ -1,10 +1,10 @@
 import { Button as UiButton } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import { Array } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import { countParts } from "../count/count.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as Marker from "../marker/marker.ts";
 
 /** One place in Places: a link to its address (`href`), or a button that shows it in the page

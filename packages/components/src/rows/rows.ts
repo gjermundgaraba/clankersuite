@@ -1,10 +1,10 @@
 import { Button as UiButton, Checkbox as UiCheckbox } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import type { Attributes } from "../attributes/attributes.ts";
 import { countParts } from "../count/count.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as Marker from "../marker/marker.ts";
 import { slotView } from "../slot/slot.ts";
 

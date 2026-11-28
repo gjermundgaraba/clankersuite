@@ -1,9 +1,9 @@
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import { lookClassName } from "../button/button.ts";
 import type { Look } from "../button/button.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 
 export type ViewConfig = Look &
   Readonly<{

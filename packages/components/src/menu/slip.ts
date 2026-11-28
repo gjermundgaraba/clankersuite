@@ -1,5 +1,4 @@
 import { Anchor, Button as UiButton } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import {
   Array,
@@ -19,6 +18,7 @@ import * as Mount from "foldkit/mount";
 import type { Attributes } from "../attributes/attributes.ts";
 import type { KeyHintConfig } from "../button/button.ts";
 import * as DatePicker from "../date-picker/date-picker.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as KeyHint from "../key-hint/key-hint.ts";
 import { isPlain } from "../keys/keys.ts";
 import { Item } from "./item.ts";

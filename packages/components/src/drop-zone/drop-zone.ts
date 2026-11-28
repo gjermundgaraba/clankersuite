@@ -1,5 +1,4 @@
 import { FileDrop as UiFileDrop } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import { Option, Schema } from "effect";
 import * as File from "foldkit/file";
 import type { Html } from "foldkit/html";
@@ -7,6 +6,8 @@ import { defineMessageUnion } from "foldkit/message";
 import { modifyFields } from "foldkit/struct";
 import { defineView } from "foldkit/submodel";
 import * as Update from "foldkit/update";
+
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 
 /** Schema for a drop zone: the `@foldkit/ui` FileDrop it is built on, which knows whether a
  *  file hovers it. */

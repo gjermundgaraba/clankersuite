@@ -1,5 +1,6 @@
-import { Glyph } from "@gjermundgaraba/icons";
 import type { Html, HtmlBuilder } from "foldkit/html";
+
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 
 export type ViewConfig = Readonly<{
   /** One Card, alone on the ground: sign-in, first-run setup. */

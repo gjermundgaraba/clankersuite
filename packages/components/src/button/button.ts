@@ -1,11 +1,11 @@
 import { Button as UiButton } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import { Schema } from "effect";
 import type { KeySequence } from "foldkit/dom";
 import type { Attribute, Html, HtmlBuilder } from "foldkit/html";
 
 import type { Attributes } from "../attributes/attributes.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as KeyHint from "../key-hint/key-hint.ts";
 import type { KeyPlatform } from "../key-hint/key-label.ts";
 

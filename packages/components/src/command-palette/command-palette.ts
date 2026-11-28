@@ -1,4 +1,3 @@
-import { Glyph } from "@gjermundgaraba/icons";
 import {
   Array,
   Effect,
@@ -34,6 +33,7 @@ import { foldDialog } from "../dialog/fold.ts";
 import { htmlElement } from "../dom/html-element.ts";
 import * as Field from "../field/field.ts";
 import { Focus } from "../focus/focus.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as IconButton from "../icon-button/icon-button.ts";
 import * as KeyHint from "../key-hint/key-hint.ts";
 import type { KeyNote } from "../key-hint/key-hint.ts";

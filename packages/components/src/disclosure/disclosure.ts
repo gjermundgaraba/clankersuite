@@ -1,6 +1,7 @@
 import { Disclosure as UiDisclosure } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { Html, HtmlBuilder } from "foldkit/html";
+
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 
 export type ViewConfig<Message> = Readonly<{
   /** Unique in the document; the button's and the body's ids derive from it. */

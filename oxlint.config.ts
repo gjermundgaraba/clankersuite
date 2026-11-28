@@ -3,11 +3,7 @@ import foldkit from "@foldkit/oxlint-plugin";
 
 export const ignorePatterns = ["repos/", "packages/design-tokens/generated/"];
 
-const foldkitFiles = [
-  "packages/components/src/**",
-  "packages/icons/src/**",
-  "apps/docs/src/**",
-];
+const foldkitFiles = ["packages/components/src/**", "apps/docs/src/**"];
 
 const { recommended } = foldkit.configs;
 
@@ -61,6 +57,10 @@ export default config({
         "packages/icons/src/index.ts",
       ],
       rules: { "oxc/no-barrel-file": "off" },
+    },
+    {
+      files: ["packages/icons/src/**"],
+      rules: { "effecttsgo/experimental-api-usage": "off" },
     },
   ],
 });

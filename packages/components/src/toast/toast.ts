@@ -1,4 +1,3 @@
-import { Glyph } from "@gjermundgaraba/icons";
 import {
   Array,
   Duration,
@@ -22,6 +21,7 @@ import * as Update from "foldkit/update";
 import * as Announcer from "../announcer/announcer.ts";
 import { htmlElementById } from "../dom/html-element.ts";
 import { Focus } from "../focus/focus.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as IconButton from "../icon-button/icon-button.ts";
 import { isUnhandledPlainKey } from "../keys/keys.ts";
 import * as Notice from "../notice/notice.ts";

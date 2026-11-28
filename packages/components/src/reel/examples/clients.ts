@@ -1,11 +1,12 @@
 import { LiveRegion, Reel, Stack, Window } from "@gjermundgaraba/components";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import { Option, Record, Schema } from "effect";
 import { Subscription, Update } from "foldkit";
 import type { Html, HtmlBuilder } from "foldkit/html";
 import { defineMessageUnion } from "foldkit/message";
 import { modifyFields } from "foldkit/struct";
+
+import * as Glyph from "../../foldkit-glyph/foldkit-glyph.ts";
 
 export const Model = Schema.Struct({
   layout: Reel.Layout,

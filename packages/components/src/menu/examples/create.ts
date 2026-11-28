@@ -1,10 +1,11 @@
 import { Group, KeyHint, Menu, Tag } from "@gjermundgaraba/components";
-import { Glyph } from "@gjermundgaraba/icons";
 import { Array, Effect, Option, Schema } from "effect";
 import { Command, Dom, Subscription, Update } from "foldkit";
 import type { Html, HtmlBuilder } from "foldkit/html";
 import { defineMessageUnion } from "foldkit/message";
 import { modifyFields } from "foldkit/struct";
+
+import * as Glyph from "../../foldkit-glyph/foldkit-glyph.ts";
 
 const Area = Schema.Struct({
   id: Schema.String,

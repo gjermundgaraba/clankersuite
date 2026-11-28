@@ -1,6 +1,6 @@
 import { Clipboard } from "@effect/platform-browser";
+import { glyphs } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
-import { Glyph } from "@gjermundgaraba/icons";
 import { Effect } from "effect";
 import { Scene, Story } from "foldkit";
 import type { HtmlBuilder } from "foldkit/html";
@@ -139,7 +139,7 @@ describe("CopyButton CopyText", () => {
 });
 
 const glyphPath = (name: GlyphName) =>
-  Scene.selector(`button path[d="${Glyph.glyphs[name].stroke ?? ""}"]`);
+  Scene.selector(`button path[d="${glyphs[name].stroke ?? ""}"]`);
 
 const checkGlyph = glyphPath("check");
 const copyGlyph = glyphPath("copy");

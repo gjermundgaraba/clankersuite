@@ -1,9 +1,9 @@
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import { Schema } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
 
 import { countParts } from "../count/count.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as Marker from "../marker/marker.ts";
 
 /** `Go`: fine, on track (the accent). `Warn`: a warning the row carries, such as due today

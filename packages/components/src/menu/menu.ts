@@ -1,5 +1,4 @@
 import { Button as UiButton } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import type { GlyphName } from "@gjermundgaraba/icons";
 import { Array, Effect, Match, Option, Schema, pipe } from "effect";
 import * as Command from "foldkit/command";
@@ -15,6 +14,7 @@ import { lookClassName } from "../button/button.ts";
 import type { Variant } from "../button/button.ts";
 import * as DatePicker from "../date-picker/date-picker.ts";
 import { Focus } from "../focus/focus.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import { isUnhandledPlainKey } from "../keys/keys.ts";
 import { Item } from "./item.ts";
 import { Edge, Message } from "./message.ts";

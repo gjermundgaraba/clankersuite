@@ -210,6 +210,9 @@ catalogs:
     '@effect/tsgo':
       specifier: 0.74.1
       version: 0.74.1
+    '@effect/ui':
+      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9
+      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9
     '@effect/vitest':
       specifier: 4.1.7
       version: 4.1.7
@@ -441,15 +444,15 @@ importers:
 
   packages/icons:
     devDependencies:
-      '@foldkit/vite-plugin':
+      '@effect/ui':
         specifier: 'catalog:'
-        version: 0.29.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(effect@4.1.7)(foldkit@0.171.0(@effect/platform-browser@4.1.7(effect@4.1.7))(effect@4.1.7))(redis@6.4.0)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9(effect@4.1.7)
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.1.7(effect@4.1.7)(vitest@5.1.1)
       effect:
         specifier: 'catalog:'
         version: 4.1.7
-      foldkit:
-        specifier: 'catalog:'
-        version: 0.171.0(@effect/platform-browser@4.1.7(effect@4.1.7))(effect@4.1.7)
       happy-dom:
         specifier: 'catalog:'
         version: 21.0.4
@@ -601,6 +604,12 @@ packages:
   '@effect/tsgo@0.74.1':
     resolution: {integrity: sha512-SGfx5zK3mMRDxe5Meli8saW07eQPJTwPhUgFsZ+8uNqWLuHoCHK7Xc2Mv0VWc2X0Z/0YDgwdvwx6bgAsxqxPtw==}
     hasBin: true
+
+  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9':
+    resolution: {integrity: sha512-I2bORC0NxOJmWhRhqWgkxJRlOlkDKbw5ikhTq+x6Jtl3xM+WJy7N43/Xx65z31gw+5VFzTjrFdNxFGXEwi1tOQ==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9}
+    version: 0.0.0
+    peerDependencies:
+      effect: ^4.1.4
 
   '@effect/vitest@4.1.7':
     resolution: {integrity: sha512-4Rj7db3Zol7HtCkuQ2KZ26KrbIWIKAS2rpvH5s3drB1sMZh93nSaK6zXZ6EOtMtWl2CM/flz7tJ8ADaMCRHUWw==}
@@ -2866,6 +2875,10 @@ snapshots:
       '@effect/tsgo-linux-x64': 0.74.1
       '@effect/tsgo-win32-arm64': 0.74.1
       '@effect/tsgo-win32-x64': 0.74.1
+
+  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9(effect@4.1.7)':
+    dependencies:
+      effect: 4.1.7
 
   '@effect/vitest@4.1.7(effect@4.1.7)(vitest@5.1.1)':
     dependencies:

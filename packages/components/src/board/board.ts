@@ -1,5 +1,4 @@
 import { Button as UiButton, DragAndDrop as UiDragAndDrop } from "@foldkit/ui";
-import { Glyph } from "@gjermundgaraba/icons";
 import { Array, Effect, Equal, Match, Option, Schema, pipe } from "effect";
 import * as Command from "foldkit/command";
 import { childAttributes } from "foldkit/html";
@@ -34,6 +33,7 @@ import {
   pressedDraggable,
   settle as settleDrag,
 } from "../drag/drag.ts";
+import * as Glyph from "../foldkit-glyph/foldkit-glyph.ts";
 import * as IconButton from "../icon-button/icon-button.ts";
 import { fill } from "../locale/locale.ts";
 import { slotView } from "../slot/slot.ts";

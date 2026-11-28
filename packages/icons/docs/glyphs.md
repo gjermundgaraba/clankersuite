@@ -9,7 +9,7 @@ Every icon in the system is a glyph: a line drawing on a 24-unit square, printed
 ```ts
 import { Glyph } from "@gjermundgaraba/icons";
 
-Glyph.view({ name: "caret-down" }, h);
+Glyph(h, { name: "caret-down" });
 ```
 
 A component that shows a glyph takes its name, as `Button.view({ label: "Add", glyph: "plus" }, h)` does. `GlyphName` is every name in the set.

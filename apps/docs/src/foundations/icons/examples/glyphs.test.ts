@@ -1,5 +1,5 @@
 import { Announcer } from "@gjermundgaraba/components";
-import { Glyph } from "@gjermundgaraba/icons";
+import { glyphs } from "@gjermundgaraba/icons";
 import { Array, Option, Record } from "effect";
 import { Scene, Story } from "foldkit";
 import { describe, expect, it } from "vite-plus/test";
@@ -19,9 +19,7 @@ describe("the glyphs example", () => {
   it("lists every glyph once", () => {
     const listed = Array.flatMap(FAMILIES, ([, names]) => names);
 
-    expect(listed.toSorted()).toStrictEqual(
-      Record.keys(Glyph.glyphs).toSorted()
-    );
+    expect(listed.toSorted()).toStrictEqual(Record.keys(glyphs).toSorted());
   });
 
   it("copies a glyph's name, flashes its button and says so", () => {
