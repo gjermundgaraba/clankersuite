@@ -1,0 +1,36 @@
+name: vendored
+
+# repos/foldkit is a vendored subtree. It changes only by `git subtree pull`,
+# never by hand or by a bot (see AGENTS.md). This fails any PR whose
+# repos/foldkit differs from both main's and the tree of a subtree pull commit
+# in the PR. It runs only on PRs that touch the tree, with no checkout.
+on:
+  pull_request:
+    paths:
+      - repos/foldkit/**
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  foldkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Check that repos/foldkit is unchanged or a subtree pull
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          tree() { gh api "repos/$REPO/contents/repos?ref=$1" --jq '.[] | select(.name == "foldkit") | .sha'; }
+          head_tree=$(tree "$HEAD")
+          if [ "$head_tree" = "$(tree "$BASE")" ]; then echo "repos/foldkit is unchanged"; exit 0; fi
+          for c in $(gh api "repos/$REPO/pulls/$PR/commits" --paginate --jq '.[] | select(.commit.message | contains("git-subtree-dir: repos/foldkit")) | .sha'); do
+            if [ "$(gh api "repos/$REPO/git/commits/$c" --jq .tree.sha)" = "$head_tree" ]; then echo "repos/foldkit is the subtree pull $c"; exit 0; fi
+          done
+          echo "::error::This PR changes repos/foldkit, a vendored subtree. Update it only with git subtree pull (see AGENTS.md). Don't merge bot or hand edits to it."
+          exit 1
