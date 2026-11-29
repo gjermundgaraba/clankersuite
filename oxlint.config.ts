@@ -59,7 +59,14 @@ export default config({
       rules: { "oxc/no-barrel-file": "off" },
     },
     {
-      files: ["packages/icons/src/**"],
+      files: [
+        "packages/icons/src/**",
+        "packages/components/src/effect.ts",
+        "packages/components/src/classes.test.ts",
+        "apps/docs/src/example.ts",
+        "packages/components/src/**/*-effect.ts",
+        "packages/components/src/**/*-effect.test.ts",
+      ],
       rules: { "effecttsgo/experimental-api-usage": "off" },
     },
   ],

@@ -15,6 +15,8 @@
   },
   "dependencies": {
     "@effect/platform-browser": "catalog:",
+    "@effect/ui": "catalog:",
+    "@effect/ui-kit": "catalog:",
     "@foldkit/markdown": "catalog:",
     "@foldkit/ui": "catalog:",
     "@gjermundgaraba/components": "workspace:*",

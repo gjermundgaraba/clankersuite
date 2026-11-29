@@ -21,13 +21,18 @@
     ".": "./src/index.ts",
     "./scheme": "./src/scheme/script.ts",
     "./markdown-editor/element": "./src/markdown-editor/element.ts",
-    "./clankersuite.css": "./src/clankersuite.css"
+    "./clankersuite.css": "./src/clankersuite.css",
+    "./effect": "./src/effect.ts"
   },
   "publishConfig": {
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./effect": {
+        "types": "./dist/effect.d.ts",
+        "default": "./dist/effect.js"
       },
       "./scheme": {
         "types": "./dist/scheme/script.d.ts",
@@ -62,6 +67,8 @@
   },
   "devDependencies": {
     "@effect/platform-browser": "catalog:",
+    "@effect/ui": "catalog:",
+    "@effect/ui-kit": "catalog:",
     "@effect/vitest": "catalog:",
     "@foldkit/ui": "catalog:",
     "@foldkit/vite-plugin": "catalog:",
@@ -76,6 +83,8 @@
   },
   "peerDependencies": {
     "@effect/platform-browser": "~4.1.0",
+    "@effect/ui": "0.0.0",
+    "@effect/ui-kit": "0.0.0",
     "@foldkit/ui": ">=0.170.0 <0.172.0",
     "effect": "~4.1.0",
     "foldkit": ">=0.170.0 <0.172.0"

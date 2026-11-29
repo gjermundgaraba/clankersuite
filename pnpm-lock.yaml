@@ -213,6 +213,9 @@ catalogs:
     '@effect/ui':
       specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9
       version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9
+    '@effect/ui-kit':
+      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@ce02e79ecb4106e9045f0373c5a29d1166189da9
+      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@ce02e79ecb4106e9045f0373c5a29d1166189da9
     '@effect/vitest':
       specifier: 4.1.7
       version: 4.1.7
@@ -302,6 +305,12 @@ importers:
       '@effect/platform-browser':
         specifier: 'catalog:'
         version: 4.1.7(effect@4.1.7)
+      '@effect/ui':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9(effect@4.1.7)
+      '@effect/ui-kit':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@ce02e79ecb4106e9045f0373c5a29d1166189da9(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9(effect@4.1.7))(effect@4.1.7)
       '@foldkit/markdown':
         specifier: 'catalog:'
         version: 0.15.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(effect@4.1.7)(foldkit@0.171.0(@effect/platform-browser@4.1.7(effect@4.1.7))(effect@4.1.7))
@@ -391,6 +400,12 @@ importers:
       '@effect/platform-browser':
         specifier: 'catalog:'
         version: 4.1.7(effect@4.1.7)
+      '@effect/ui':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9(effect@4.1.7)
+      '@effect/ui-kit':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@ce02e79ecb4106e9045f0373c5a29d1166189da9(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9(effect@4.1.7))(effect@4.1.7)
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.1.7(effect@4.1.7)(vitest@5.1.1)
@@ -604,6 +619,13 @@ packages:
   '@effect/tsgo@0.74.1':
     resolution: {integrity: sha512-SGfx5zK3mMRDxe5Meli8saW07eQPJTwPhUgFsZ+8uNqWLuHoCHK7Xc2Mv0VWc2X0Z/0YDgwdvwx6bgAsxqxPtw==}
     hasBin: true
+
+  '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@ce02e79ecb4106e9045f0373c5a29d1166189da9':
+    resolution: {integrity: sha512-6L1z6jbPVEyDGwDFUgOF1cnFzz/6xgfOg0jFZvEmsx/qbi2FTJGuMIm8NcGpZg/3HZK/QWQtW4jPPUsIgjSooA==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@ce02e79ecb4106e9045f0373c5a29d1166189da9}
+    version: 0.0.0
+    peerDependencies:
+      '@effect/ui': ^0.0.0
+      effect: ^4.1.6
 
   '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9':
     resolution: {integrity: sha512-I2bORC0NxOJmWhRhqWgkxJRlOlkDKbw5ikhTq+x6Jtl3xM+WJy7N43/Xx65z31gw+5VFzTjrFdNxFGXEwi1tOQ==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9}
@@ -2875,6 +2897,11 @@ snapshots:
       '@effect/tsgo-linux-x64': 0.74.1
       '@effect/tsgo-win32-arm64': 0.74.1
       '@effect/tsgo-win32-x64': 0.74.1
+
+  '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@ce02e79ecb4106e9045f0373c5a29d1166189da9(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9(effect@4.1.7))(effect@4.1.7)':
+    dependencies:
+      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9(effect@4.1.7)
+      effect: 4.1.7
 
   '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9(effect@4.1.7)':
     dependencies:

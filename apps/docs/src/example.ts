@@ -1,3 +1,6 @@
+import type { Component } from "@effect/ui";
+import { BrowserHost } from "@effect/ui/html";
+import type { Html as EffectHtml } from "@effect/ui/html";
 import { Array, Effect, Option, Record, Schema } from "effect";
 import { Mount, Runtime } from "foldkit";
 import type { Html, HtmlBuilder } from "foldkit/html";
@@ -13,7 +16,20 @@ type StaticExample = Readonly<{
   view: <Message>(h: HtmlBuilder<Message>) => Html;
 }>;
 
-type ExampleModule = ProgramExample | StaticExample;
+type EffectUiExample = Readonly<{
+  component: Component.Members<
+    string,
+    Readonly<Record<string, never>>,
+    unknown,
+    unknown,
+    unknown,
+    never,
+    EffectHtml.Elements,
+    unknown
+  >;
+}>;
+
+type ExampleModule = ProgramExample | StaticExample | EffectUiExample;
 
 const PROGRAMS = import.meta.glob<ExampleModule>([
   "../../../packages/*/src/*/examples/*.ts",
@@ -46,7 +62,7 @@ export const sourceOf = (
 
 const StaticModel = Schema.Struct({});
 
-const toProgram = (module: ExampleModule): ProgramExample =>
+const toProgram = (module: ProgramExample | StaticExample): ProgramExample =>
   "update" in module
     ? module
     : {
@@ -66,22 +82,28 @@ export const MountExample = Mount.define("MountExample", {
         Effect.gen(function* () {
           const module = yield* Effect.promise(load);
 
-          yield* Effect.acquireRelease(
-            Effect.sync(() => {
-              const container = document.createElement("div");
-              container.id = `example-${Array.join(
-                Array.filter(
-                  directory.split("/"),
-                  (part) => !/^\.{1,2}$/u.test(part)
-                ),
-                "-"
-              )}-${name}`;
-              element.replaceChildren(container);
+          const container = document.createElement("div");
+          container.id = `example-${Array.join(
+            Array.filter(
+              directory.split("/"),
+              (part) => !/^\.{1,2}$/u.test(part)
+            ),
+            "-"
+          )}-${name}`;
+          element.replaceChildren(container);
 
-              return Runtime.embed(
+          if ("component" in module) {
+            yield* BrowserHost.mountEffect(module.component, {}, container);
+
+            return Message.CompletedMountExample();
+          }
+
+          yield* Effect.acquireRelease(
+            Effect.sync(() =>
+              Runtime.embed(
                 Runtime.makeElement({ ...toProgram(module), container })
-              );
-            }),
+              )
+            ),
             (handle) =>
               Effect.sync(() => {
                 handle.dispose();

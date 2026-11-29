@@ -8,6 +8,7 @@ export default defineConfig({
   pack: {
     entry: [
       "src/index.ts",
+      "src/effect.ts",
       "src/scheme/script.ts",
       "src/markdown-editor/element.ts",
     ],

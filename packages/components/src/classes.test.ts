@@ -1,4 +1,7 @@
-import { Schema } from "effect";
+import type { Component } from "@effect/ui";
+import { BrowserHost } from "@effect/ui/html";
+import type { Html as EffectHtml } from "@effect/ui/html";
+import { Effect, Exit, Schema, Scope } from "effect";
 import type { Html, HtmlBuilder } from "foldkit/html";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
@@ -12,10 +15,22 @@ type StaticExample = Readonly<{
   view: <Message>(h: HtmlBuilder<Message>) => Html;
 }>;
 
-const EXAMPLES = import.meta.glob<ProgramExample | StaticExample>(
-  ["./*/examples/*.ts", "!./*/examples/*.test.ts"],
-  { eager: true }
-);
+type EffectUiExample = Readonly<{
+  component: Component.Members<
+    string,
+    Readonly<Record<string, never>>,
+    unknown,
+    unknown,
+    unknown,
+    never,
+    EffectHtml.Elements,
+    unknown
+  >;
+}>;
+
+const EXAMPLES = import.meta.glob<
+  ProgramExample | StaticExample | EffectUiExample
+>(["./*/examples/*.ts", "!./*/examples/*.test.ts"], { eager: true });
 
 const StaticModel = Schema.Struct({});
 
@@ -37,8 +52,21 @@ describe("the classes the examples render", () => {
   it("are prefixed gg-, beside sr-only, CodeMirror's cm- and the highlighter's tok-", async () => {
     const paths = Object.keys(EXAMPLES);
 
+    const scope = Scope.makeUnsafe();
+
     for (const example of Object.values(EXAMPLES)) {
-      embed(toProgram(example));
+      if ("component" in example) {
+        const container = document.createElement("div");
+        container.id = `harness-effect-${document.body.children.length}`;
+        document.body.append(container);
+        Effect.runSync(
+          BrowserHost.mountEffect(example.component, {}, container).pipe(
+            Scope.provide(scope)
+          )
+        );
+      } else {
+        embed(toProgram(example));
+      }
     }
 
     await settleUntil(
@@ -61,5 +89,7 @@ describe("the classes the examples render", () => {
         (name) => !name.startsWith("gg-") && !THIRD_PARTY_CLASS.test(name)
       )
     ).toStrictEqual([]);
+
+    Effect.runSync(Scope.close(scope, Exit.void));
   });
 });
