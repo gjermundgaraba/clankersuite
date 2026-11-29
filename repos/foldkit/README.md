@@ -143,3 +143,4 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) to work on Foldkit and [AGENTS.md](./AG
 
 MIT
 upstream change
+hand edit after pull
