@@ -3,7 +3,6 @@ import {
   type Equivalence,
   Function,
   Option,
-  Predicate,
   Record,
   Schema,
   Stream,
@@ -464,28 +463,6 @@ const toEntryWhen = (
   }
 }
 
-const readOncePerParentModel = (
-  read: AnyLiftConfig['read'],
-): AnyLiftConfig['read'] => {
-  const childModelsByParentModel = new WeakMap<object, Option.Option<any>>()
-
-  return parentModel => {
-    if (Predicate.isObjectKeyword(parentModel)) {
-      return pipe(
-        childModelsByParentModel.get(parentModel),
-        Option.fromNullishOr,
-        Option.getOrElse(() => {
-          const maybeChildModel = read(parentModel)
-          childModelsByParentModel.set(parentModel, maybeChildModel)
-          return maybeChildModel
-        }),
-      )
-    } else {
-      return read(parentModel)
-    }
-  }
-}
-
 const toParentStream = (
   config: AnyLiftConfig,
   stream: Stream.Stream<any, never, any>,
@@ -574,12 +551,6 @@ const toLiftedEntry = (
  * projection. Entries omitted from a gate map still stop when the child
  * is absent.
  *
- * Entries that read the same parent Model object or function share one
- * `read` result. Primitive parent Models are read separately for each entry.
- * Keep `read` a pure projection of the parent Model. A slow `read` is reported
- * as slow dependencies under the key of whichever entry reads that Model
- * first.
- *
  * Every lifted entry wraps its dependencies in {@link GatedDependencies}.
  * The child's dependency Schema, service requirements, and
  * `keepAliveEquivalence` are preserved inside that wrapper. A running child
@@ -616,14 +587,8 @@ export const lift =
   ) =>
   <ParentModel, ParentMessage>(
     config: LiftConfig<ParentModel, ParentMessage, Subscriptions>,
-  ): LiftedSubscriptions<ParentModel, ParentMessage, Subscriptions> => {
-    const sharedConfig = {
-      ...config,
-      read: readOncePerParentModel(config.read),
-    }
-
+  ): LiftedSubscriptions<ParentModel, ParentMessage, Subscriptions> =>
     /* eslint-disable-next-line @typescript-eslint/consistent-type-assertions */
-    return Record.map(subscriptions, (subscription, key) =>
-      toLiftedEntry(subscription, sharedConfig, toEntryWhen(config.when, key)),
+    Record.map(subscriptions, (subscription, key) =>
+      toLiftedEntry(subscription, config, toEntryWhen(config.when, key)),
     ) as any
-  }

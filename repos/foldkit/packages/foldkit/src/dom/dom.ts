@@ -1,4 +1,13 @@
-import { Array, Effect, Equal, Function, Match, Number, Option } from 'effect'
+import {
+  Array,
+  Effect,
+  Equal,
+  Function,
+  Match,
+  Number,
+  Option,
+  Result,
+} from 'effect'
 
 import { afterCommit, afterPaint } from '../render/render.js'
 import { DialogRuntime } from './dialogRuntime.js'
@@ -15,8 +24,6 @@ let openDialogCount = 0
 // live element is addressable. Membership in this map is the per-dialog "holds
 // hygiene" flag, read-and-deleted to make release exactly-once.
 type DialogHygiene = Readonly<{
-  acquisition: symbol
-  isAcquiring: boolean
   removeKeydownListener: () => void
   unregisterOwner: (() => void) | undefined
   returnFocus: HTMLElement | undefined
@@ -60,6 +67,17 @@ const containsCurrentAllowedElement = (node: Node): boolean =>
   Array.some(modalAllowedElements, element => node.contains(element))
 
 const isRelevantModalMutation = (mutation: MutationRecord): boolean => {
+  if (
+    mutation.type === 'attributes' &&
+    (mutation.attributeName === 'aria-hidden' ||
+      mutation.attributeName === 'inert')
+  ) {
+    return (
+      mutation.target instanceof HTMLElement &&
+      modalIsolation?.contains(mutation.target) === true
+    )
+  }
+
   if (mutation.type === 'attributes') {
     return (
       Array.some(modalAllowedOutsideElements, element =>
@@ -155,33 +173,24 @@ const synchronizeModalIsolation = (): void => {
     openDialogStack,
     dialog => dialog !== maybeTopmostModal.value,
   )
-  const allowedOutsideElements = Array.flatMap(
+  const allowedOutsideElements = Array.filterMap(
     allowedOutsideSelectors,
     selector => {
       try {
-        return Array.filter(
-          Array.fromIterable(document.querySelectorAll(selector)),
-          (element): element is HTMLElement => element instanceof HTMLElement,
-        )
+        const outsideElement = document.querySelector(selector)
+        return outsideElement instanceof HTMLElement
+          ? Result.succeed(outsideElement)
+          : Result.failVoid
       } catch {
-        return []
+        return Result.failVoid
       }
     },
   )
 
-  const allowedElements = [
+  const nextAllowedElements = [
     ...Array.map(dialogsAtOrAboveModal, dialog => dialog.element),
     ...allowedOutsideElements,
   ]
-
-  const nextAllowedElements = Array.filter(
-    allowedElements,
-    element =>
-      !Array.some(
-        allowedElements,
-        ancestor => ancestor !== element && ancestor.contains(element),
-      ),
-  )
 
   modalIsolation ??= makeOutsideIsolation()
   modalIsolation.update(nextAllowedElements)
@@ -191,9 +200,8 @@ const synchronizeModalIsolation = (): void => {
   modalAllowedAncestors = ancestorsOfAllowedElements(nextAllowedElements)
 
   modalObserver ??= new MutationObserver(mutations => {
-    recordModalAttributeMutations(mutations)
-
     if (Array.some(mutations, isRelevantModalMutation)) {
+      recordModalAttributeMutations(mutations)
       synchronizeModalIsolation()
     }
   })
@@ -339,12 +347,8 @@ export const focus = (
  * `showModal()` so that DevTools (and any other high-z-index overlay) remains
  * interactive. Pass `isModal: true` to make the background inert and hide it
  * from assistive technology. `allowedOutsideSelectors` keeps separate developer
- * overlays available while modal isolation is active. Newly added background
- * content is isolated. External changes to `inert` and `aria-hidden` are
- * preserved while the dialog is open and during cleanup, so another script
- * can override background isolation without competing attribute writes.
- * Stacked modal dialogs isolate against the topmost one, and closing it
- * restores the dialog beneath.
+ * overlays available while modal isolation is active. Stacked modal dialogs
+ * isolate against the topmost one, and closing it restores the dialog beneath.
  * The Dialog component provides its own backdrop, scroll locking,
  * and transitions. Fails with `ElementNotFound` if the selector does not match
  * an `HTMLDialogElement`.
@@ -355,10 +359,9 @@ export const focus = (
  *
  * Records the element that had focus when the dialog opened so `closeDialog`
  * can return focus there, the way `showModal()` would natively. Resolves to
- * `true` when the dialog holds its acquired resources. Resolves to `false`
- * when the id already holds them, the element leaves or closes during focus,
- * or its runtime stops before acquisition completes. Callers that lock scroll
- * should do so only when the result is `true`.
+ * `true` when it installs the dialog resources, or `false` when that id already
+ * holds them. The latter makes concurrent lifecycle recovery and application
+ * Commands safe without duplicating focus traps or stack entries.
  *
  * @example
  * ```typescript
@@ -376,19 +379,7 @@ export const showDialog = (
   }>,
 ): Effect.Effect<boolean, ElementNotFound> =>
   Effect.gen(function* () {
-    const maybeDialogRuntime = yield* Effect.serviceOption(DialogRuntime)
-    const isRuntimeActive = (): boolean =>
-      Option.isNone(maybeDialogRuntime) || maybeDialogRuntime.value.isActive()
-
-    if (!isRuntimeActive()) {
-      return false
-    }
-
     yield* afterCommit
-
-    if (!isRuntimeActive()) {
-      return false
-    }
 
     const element = document.querySelector(selector)
 
@@ -397,6 +388,7 @@ export const showDialog = (
     }
 
     const { id } = element
+    const maybeDialogRuntime = yield* Effect.serviceOption(DialogRuntime)
     const existingHygiene = dialogHygieneById.get(id)
 
     if (existingHygiene !== undefined) {
@@ -414,18 +406,6 @@ export const showDialog = (
         : undefined
 
     element.show()
-
-    if (dialogHygieneById.has(id)) {
-      return false
-    }
-
-    if (!isRuntimeActive() || !element.isConnected || !element.open) {
-      if (element.open) {
-        element.close()
-      }
-
-      return false
-    }
 
     openDialogCount++
     element.style.zIndex = String(BASE_DIALOG_Z_INDEX + openDialogCount)
@@ -472,17 +452,14 @@ export const showDialog = (
     }
 
     document.addEventListener('keydown', handleKeydown)
-    const hygiene: DialogHygiene = {
-      acquisition: Symbol(id),
-      isAcquiring: true,
+    dialogHygieneById.set(id, {
       removeKeydownListener: () =>
         document.removeEventListener('keydown', handleKeydown),
       unregisterOwner: Option.isSome(maybeDialogRuntime)
         ? () => maybeDialogRuntime.value.unregister(id)
         : undefined,
       returnFocus,
-    }
-    dialogHygieneById.set(id, hygiene)
+    })
 
     if (Option.isSome(maybeDialogRuntime)) {
       maybeDialogRuntime.value.register(id)
@@ -491,29 +468,6 @@ export const showDialog = (
     const focusTarget = findDialogFocusTarget(element, options?.focusSelector)
     focusTarget.focus()
 
-    const currentHygiene = dialogHygieneById.get(id)
-    if (
-      currentHygiene === undefined ||
-      currentHygiene.acquisition !== hygiene.acquisition
-    ) {
-      if (currentHygiene === undefined && element.open) {
-        element.close()
-      }
-
-      return false
-    }
-
-    if (!isRuntimeActive() || !element.isConnected || !element.open) {
-      releaseDialogHygieneById(id)
-
-      if (element.open) {
-        element.close()
-      }
-
-      return false
-    }
-
-    dialogHygieneById.set(id, { ...currentHygiene, isAcquiring: false })
     return true
   })
 
@@ -567,8 +521,8 @@ const trapFocusWithinDialog = (
  * a stacked dialog).
  * Resolves to `true` when it released the keyboard handlers, the return
  * focus, and the stack entry.
- * Resolves to `false` when the dialog held none or its acquisition was
- * interrupted before `showDialog` returned. A caller that unlocks page
+ * Resolves to `false` when the dialog held none, for example when the close
+ * runs before `showDialog` has installed them. A caller that unlocks page
  * scroll after the close should unlock only when the result is `true`.
  * Fails with `ElementNotFound` if the selector does not match an `HTMLDialogElement`.
  *
@@ -583,11 +537,8 @@ export const closeDialog = (
   Effect.suspend(() => {
     const element = document.querySelector(selector)
     if (element instanceof HTMLDialogElement) {
-      const isAcquiring =
-        dialogHygieneById.get(element.id)?.isAcquiring ?? false
       element.close()
-      const isReleased = releaseDialogHygieneById(element.id)
-      return Effect.succeed(isReleased && !isAcquiring)
+      return Effect.succeed(releaseDialogHygieneById(element.id))
     }
     return Effect.fail(new ElementNotFound({ selector }))
   })
@@ -654,7 +605,7 @@ const releaseDialogHygieneById = (id: string): boolean => {
  * the dialog stack entry, the z-index counter, and one page scroll lock.
  * Use this when the element is removed without a close Message, such as
  * navigation away from a route-keyed subtree. The runtime also calls it
- * directly on crash or disposal. The normal close path already releases these.
+ * directly on disposal. The normal close path already releases these.
  * That path is `closeDialog` first, then the Dialog component's scroll unlock
  * when `closeDialog` reports a release. This function is the cleanup for the
  * case where no close Message ever reaches `update`.
@@ -666,8 +617,6 @@ const releaseDialogHygieneById = (id: string): boolean => {
  * non-empty and unique within the document, since it keys this cleanup
  * accounting; a duplicate or empty id would release the wrong dialog's hygiene.
  *
- * An acquisition interrupted during focus has not acquired its paired scroll
- * lock, so releasing that pending acquisition does not unlock page scroll.
  * Idempotent and exactly-once. It releases only when the dialog currently
  * holds hygiene, then clears the per-dialog marker, so calling it after a
  * normal close, or twice, is a no-op that never under-counts the shared
@@ -686,12 +635,11 @@ const releaseDialogHygieneById = (id: string): boolean => {
  */
 export const releaseDialogResources = (id: string): Effect.Effect<boolean> =>
   Effect.suspend(() => {
-    const isAcquiring = dialogHygieneById.get(id)?.isAcquiring ?? false
     const released = releaseDialogHygieneById(id)
-    if (released && !isAcquiring) {
+    if (released) {
       return Effect.as(unlockScroll, true)
     }
-    return Effect.succeed(released)
+    return Effect.succeed(false)
   })
 
 /**

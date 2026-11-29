@@ -26,12 +26,7 @@ import {
   SVG_NAMESPACE,
   parsedAttributeName,
 } from '../../domReflection.js'
-import {
-  abandonRender,
-  beginRenderTransaction,
-  createBoundaryRegistry,
-  endRender,
-} from '../../html/boundary.js'
+import { beginRender, createBoundaryRegistry } from '../../html/boundary.js'
 import {
   type Document,
   type HtmlBuilder,
@@ -1241,18 +1236,11 @@ const runView = <Model>(
   model: Model,
 ): Document => {
   const boundaryRegistry = createBoundaryRegistry()
-  beginRenderTransaction(boundaryRegistry)
+  beginRender(boundaryRegistry)
   setRuntime(noOpDispatch, Context.empty(), boundaryRegistry)
-  let didFinishRender = false
   try {
-    const document = view(model, htmlBuilderFor())
-    endRender(boundaryRegistry)
-    didFinishRender = true
-    return document
+    return view(model, htmlBuilderFor())
   } finally {
-    if (!didFinishRender) {
-      abandonRender(boundaryRegistry)
-    }
     clearRuntime()
   }
 }

@@ -1,6 +1,5 @@
 import {
   Array,
-  Cause,
   Duration,
   Effect,
   Exit,
@@ -26,7 +25,6 @@ import { RenderCommit, createCommitNotifier } from '../render/commit.js'
 import type { Subscriptions } from '../subscription/subscription.js'
 import type { Return as UpdateReturn } from '../update/index.js'
 import { Url, fromString as urlFromString } from '../url/index.js'
-import { createAnimationFrameRuntime } from './animationFrame.js'
 import {
   type RoutingConfig,
   addNavigationEventListeners,
@@ -53,7 +51,7 @@ import { preserveModel } from './modelPreservationBridge.js'
 import { makePreserveScheduler } from './preserveScheduler.js'
 import { type ResolvedViewTransition, makeRenderer } from './renderer.js'
 import { makeResourceProvider } from './resourceProvider.js'
-import { type RuntimeStatus, makeRuntimeStatus } from './runtimeStatus.js'
+import { makeRuntimeStatus } from './runtimeStatus.js'
 import {
   preserveScrollPosition,
   restorePreservedScrollPosition,
@@ -384,9 +382,7 @@ export const makeRuntime = <
     // the same signal. A commit in one embedded application must never wake a
     // `Render.afterCommit` awaiting inside another.
     const commitNotifier = createCommitNotifier()
-    const animationFrameRuntime = createAnimationFrameRuntime()
     const dialogIds = new Set<string>()
-    let maybeRuntimeStatus = Option.none<RuntimeStatus>()
 
     return Effect.scoped(
       Effect.gen(function* () {
@@ -545,7 +541,6 @@ export const makeRuntime = <
           hot ? preserveScheduler.schedule(model) : Effect.void
 
         const status = makeRuntimeStatus()
-        maybeRuntimeStatus = Option.some(status)
 
         // NOTE: `processMessagePlain` and `crashWith` are defined further
         // down, so they are wrapped here instead of passed by reference. The
@@ -624,25 +619,6 @@ export const makeRuntime = <
         // runtime.
         const runtimeContext = yield* Effect.context<never>()
 
-        const releaseDialogs = Effect.suspend(() =>
-          Effect.forEach(
-            pipe(dialogIds, Array.fromIterable, Array.reverse),
-            id =>
-              releaseDialogResources(id).pipe(
-                Effect.catchCause(cause =>
-                  Effect.sync(() => {
-                    console.error(
-                      '[foldkit] Releasing dialog resources failed:',
-                      id,
-                      Cause.squash(cause),
-                    )
-                  }),
-                ),
-              ),
-            { discard: true },
-          ),
-        )
-
         const {
           crashWith,
           render,
@@ -667,13 +643,17 @@ export const makeRuntime = <
           commitNotifier,
           runtimeContext,
           readLiveModel: () => liveModel,
-          readAnimationFrame: animationFrameRuntime.currentFrame,
           messageQueue,
           devToolsIntegration,
-          releaseDialogs,
         })
 
-        yield* Effect.addFinalizer(() => releaseDialogs)
+        yield* Effect.addFinalizer(() =>
+          Effect.forEach(
+            pipe(dialogIds, Array.fromIterable, Array.reverse),
+            releaseDialogResources,
+            { discard: true },
+          ),
+        )
 
         // NOTE: the fork is deferred one microtask so a Command's Effect
         // never begins on the dispatching stack. Commands are facts from
@@ -910,14 +890,8 @@ export const makeRuntime = <
         return yield* Effect.never
       }),
     ).pipe(
-      animationFrameRuntime.provide,
       Effect.provideService(RenderCommit, commitNotifier.service),
       Effect.provideService(DialogRuntime, {
-        isActive: () =>
-          Option.match(maybeRuntimeStatus, {
-            onNone: () => true,
-            onSome: status => !status.isCrashed && !status.isRuntimeDisposed,
-          }),
         register: id => {
           dialogIds.add(id)
         },

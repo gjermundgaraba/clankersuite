@@ -1,18 +1,15 @@
 import {
-  Array,
   Cause,
   Effect,
-  MutableRef,
   Option,
   PubSub,
-  Queue,
   Record,
+  Ref,
   Schema,
   Scope,
   Stream,
   pipe,
 } from 'effect'
-import type { Equivalence } from 'effect/Equivalence'
 
 import type { Subscriptions } from '../subscription/subscription.js'
 import {
@@ -22,21 +19,12 @@ import {
   reportSlowPhase,
 } from './slowPhase.js'
 
-type FollowedSubscription<Model> = Readonly<{
-  key: string
-  modelToDependencies: (model: Model) => unknown
-  equivalence: Equivalence<unknown>
-  latestDependencies: MutableRef.MutableRef<unknown>
-  offeredDependencies: MutableRef.MutableRef<unknown>
-  restarts: Queue.Queue<unknown>
-}>
-
 /**
- * Starts each Subscription from the initial Model and follows later Models
- * through one shared fiber. Each Model updates every entry's latest
- * dependencies. Changed dependencies are offered to the entry's stream fiber,
- * which restarts the stream and enqueues its Messages. A defect in dependency
- * derivation, equivalence, or a stream crashes the runtime.
+ * Forks one fiber per Subscription into the runtime scope. Each fiber
+ * derives the Subscription's dependencies from every Model, restarts its
+ * stream when they change under its equivalence, and feeds the Messages
+ * the stream emits into the queue. A defect anywhere in that pipeline
+ * crashes the runtime instead of dying silently in the fiber.
  */
 export const forkSubscriptionFibers = <Model, Message, Services>({
   subscriptions,
@@ -64,33 +52,10 @@ export const forkSubscriptionFibers = <Model, Message, Services>({
     maybeMessage: Option.Option<Message>,
   ) => Effect.Effect<void>
 }>): Effect.Effect<void> =>
-  Effect.gen(function* () {
-    const deriveDependencies = (
-      key: string,
-      modelToDependencies: (model: Model) => unknown,
-      model: Model,
-    ): unknown => {
-      const [dependencies, maybeDependenciesDuration] = measureSlowPhase(
-        maybeSlowSubscriptionDependencies,
-        () => modelToDependencies(model),
-      )
-      reportSlowPhase<SlowSubscriptionDependenciesContext<Model>>(
-        maybeSlowSubscriptionDependencies,
-        maybeDependenciesDuration,
-        (durationMs, thresholdMs) => ({
-          _tag: 'SubscriptionDependencies',
-          subscriptionKey: key,
-          model,
-          durationMs,
-          thresholdMs,
-        }),
-      )
-
-      return dependencies
-    }
-
-    const followedSubscriptions = yield* Effect.forEach(
-      Record.toEntries(subscriptions),
+  pipe(
+    subscriptions,
+    Record.toEntries,
+    Effect.forEach(
       ([
         key,
         {
@@ -103,30 +68,72 @@ export const forkSubscriptionFibers = <Model, Message, Services>({
         Effect.gen(function* () {
           const equivalence =
             keepAliveEquivalence ?? Schema.toEquivalence(dependenciesSchema)
-          const initDependencies = deriveDependencies(
-            key,
-            modelToDependencies,
-            initModel,
-          )
-          const restarts = yield* Queue.unbounded<unknown>()
 
-          const followed: FollowedSubscription<Model> = {
-            key,
-            modelToDependencies,
-            equivalence,
-            latestDependencies: MutableRef.make(initDependencies),
-            offeredDependencies: MutableRef.make(initDependencies),
-            restarts,
-          }
+          const [initDependencies, maybeInitDependenciesDuration] =
+            measureSlowPhase(maybeSlowSubscriptionDependencies, () =>
+              modelToDependencies(initModel),
+            )
+          reportSlowPhase<SlowSubscriptionDependenciesContext<Model>>(
+            maybeSlowSubscriptionDependencies,
+            maybeInitDependenciesDuration,
+            (durationMs, thresholdMs) => ({
+              _tag: 'SubscriptionDependencies',
+              subscriptionKey: key,
+              model: initModel,
+              durationMs,
+              thresholdMs,
+            }),
+          )
+
+          const latestDependenciesRef = yield* Ref.make(initDependencies)
+          const modelSubscription = yield* PubSub.subscribe(modelPubSub).pipe(
+            Effect.provideService(Scope.Scope, runtimeScope),
+          )
+
+          const modelChangesStream = Stream.fromSubscription(
+            modelSubscription,
+          ).pipe(
+            // NOTE: Ref.set runs upstream of Stream.changesWith on
+            // every model change, so readDependencies() returns
+            // current values even when the equivalence filter
+            // doesn't emit. Moving this into a tap after
+            // changesWith would silently break subscribers whose
+            // dependencies are equivalence-stable across model
+            // changes.
+            Stream.mapEffect(model =>
+              Effect.gen(function* () {
+                const [dependencies, maybeDependenciesDuration] =
+                  measureSlowPhase(maybeSlowSubscriptionDependencies, () =>
+                    modelToDependencies(model),
+                  )
+
+                reportSlowPhase<SlowSubscriptionDependenciesContext<Model>>(
+                  maybeSlowSubscriptionDependencies,
+                  maybeDependenciesDuration,
+                  (durationMs, thresholdMs) => ({
+                    _tag: 'SubscriptionDependencies',
+                    subscriptionKey: key,
+                    model,
+                    durationMs,
+                    thresholdMs,
+                  }),
+                )
+
+                yield* Ref.set(latestDependenciesRef, dependencies)
+                return dependencies
+              }),
+            ),
+          )
 
           yield* Effect.forkIn(runtimeScope)(
             Stream.concat(
               Stream.make(initDependencies),
-              Stream.fromQueue(restarts),
+              modelChangesStream,
             ).pipe(
+              Stream.changesWith(equivalence),
               Stream.switchMap(dependencies =>
                 dependenciesToStream(dependencies, () =>
-                  MutableRef.get(followed.latestDependencies),
+                  Ref.getUnsafe(latestDependenciesRef),
                 ),
               ),
               Stream.runForEach(message =>
@@ -137,45 +144,10 @@ export const forkSubscriptionFibers = <Model, Message, Services>({
               Effect.catchCause(cause => crashWith(cause, Option.none())),
             ),
           )
-
-          return followed
         }),
-    )
-
-    if (Array.isArrayEmpty(followedSubscriptions)) {
-      return
-    }
-
-    const followModel = (model: Model): void => {
-      for (const followed of followedSubscriptions) {
-        const dependencies = deriveDependencies(
-          followed.key,
-          followed.modelToDependencies,
-          model,
-        )
-        MutableRef.set(followed.latestDependencies, dependencies)
-
-        if (
-          !followed.equivalence(
-            dependencies,
-            MutableRef.get(followed.offeredDependencies),
-          )
-        ) {
-          MutableRef.set(followed.offeredDependencies, dependencies)
-          Queue.offerUnsafe(followed.restarts, dependencies)
-        }
-      }
-    }
-
-    const modelSubscription = yield* PubSub.subscribe(modelPubSub).pipe(
-      Effect.provideService(Scope.Scope, runtimeScope),
-    )
-
-    yield* Effect.forkIn(runtimeScope)(
-      pipe(
-        Stream.fromSubscription(modelSubscription),
-        Stream.runForEach(model => Effect.sync(() => followModel(model))),
-        Effect.catchCause(cause => crashWith(cause, Option.none())),
-      ),
-    )
-  })
+      {
+        concurrency: 'unbounded',
+        discard: true,
+      },
+    ),
+  )
