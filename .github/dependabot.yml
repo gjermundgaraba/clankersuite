@@ -5,3 +5,16 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+  # repos/foldkit is a vendored subtree, updated only by pulling upstream.
+  # This entry exists to stop Dependabot opening any PR against it, security
+  # updates included: `ignore` applies to security updates, `exclude-paths`
+  # does not. open-pull-requests-limit: 0 turns off version updates here.
+  - package-ecosystem: npm
+    directories:
+      - /repos/foldkit
+      - /repos/foldkit/repos/effect
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: "*"
