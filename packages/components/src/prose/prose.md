@@ -15,3 +15,9 @@ Paragraphs, lists, block quotes, inline code and links, and headings at every le
 ## Under a title
 
 Inside a titled container, a Sheet's `h1` or a Dialog's `h2`, shift a document's headings so its top level sits under the container's title.
+
+## On Effect UI
+
+`Prose(h)` from `@gjermundgaraba/components/effect` returns its builder for the authored elements.
+
+::Example{name="prose-effect"}

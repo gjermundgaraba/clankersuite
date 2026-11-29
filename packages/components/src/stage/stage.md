@@ -44,3 +44,7 @@ Stage.view(
   h
 )
 ```
+
+## On Effect UI
+
+`Stage(h, { canvas, paused })` from `@gjermundgaraba/components/effect` is the same ground, the work inert while `paused` holds a reason.

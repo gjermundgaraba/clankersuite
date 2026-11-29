@@ -27,3 +27,7 @@ body: [
 ```
 
 Beside a Rail, the deck is what the rail's `toDeckView` returns, with the rail's open button first in it.
+
+## On Effect UI
+
+`Deck(h)` from `@gjermundgaraba/components/effect` returns the same `main` builder, for a PageHead first, then the page's groups and panels.

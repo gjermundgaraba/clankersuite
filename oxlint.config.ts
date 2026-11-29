@@ -63,6 +63,7 @@ export default config({
         "packages/icons/src/**",
         "packages/components/src/effect.ts",
         "packages/components/src/classes.test.ts",
+        "packages/components/src/test/effect-host.ts",
         "apps/docs/src/example.ts",
         "packages/components/src/**/*-effect.ts",
         "packages/components/src/**/*-effect.test.ts",

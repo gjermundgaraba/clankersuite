@@ -17,3 +17,9 @@ The connection word, in a top bar or a status bar. It is a status (`role="status
 The words are the state's name unless `label` gives others.
 
 ::Example{name="label"}
+
+## On Effect UI
+
+`LinkState(h, { state, label })` from `@gjermundgaraba/components/effect` is the same status word.
+
+::Example{name="link-state-effect"}

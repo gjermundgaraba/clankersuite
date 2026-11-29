@@ -8,8 +8,8 @@ catalogMode: prefer
 saveExact: true
 
 catalog:
-  "@effect/ui": https://pkg.pr.new/Effect-TS/ui/@effect/ui@ce02e79ecb4106e9045f0373c5a29d1166189da9
-  "@effect/ui-kit": https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@ce02e79ecb4106e9045f0373c5a29d1166189da9
+  "@effect/ui": https://pkg.pr.new/Effect-TS/ui/@effect/ui@e0ea92fc409077083782e3c9cd0ea864deac4607
+  "@effect/ui-kit": https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@e0ea92fc409077083782e3c9cd0ea864deac4607
   "@clanker-stuff/oxlint-config": 0.6.1
   "@codemirror/commands": 6.11.2
   "@codemirror/lang-markdown": 6.5.3

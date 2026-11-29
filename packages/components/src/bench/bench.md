@@ -34,3 +34,7 @@ The head holds a PageHead, notices and a Rail's open button. Keys that act diffe
 ## Scrolling
 
 The page does not scroll. The work scrolls itself where it must, as a reel's columns scroll sideways, and on a short window the head scrolls in what the work's floor leaves it.
+
+## On Effect UI
+
+`Bench(h, { head, work })` from `@gjermundgaraba/components/effect` is the same page, with the head and the work as its two children.
