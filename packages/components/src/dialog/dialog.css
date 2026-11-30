@@ -3,6 +3,14 @@ dialog.gg-veil {
   overflow-y: auto;
 }
 
+div.gg-veil {
+  position: fixed;
+  inset: 0;
+  color: inherit;
+  overflow-y: auto;
+  pointer-events: none;
+}
+
 dialog.gg-veil:focus {
   outline: none;
 }

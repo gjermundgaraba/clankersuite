@@ -125,8 +125,8 @@ const isInBarItself = (bar: Element, action: HTMLElement): boolean =>
 const isInBarsDialog = (bar: Element, action: HTMLElement): boolean =>
   action.closest("dialog") === bar.closest("dialog");
 
-const isOutsidePopover = (action: HTMLElement): boolean =>
-  action.closest("[popover]") === null;
+const isInBarsPopover = (bar: Element, action: HTMLElement): boolean =>
+  action.closest("[popover]") === bar.closest("[popover]");
 
 const ownedActions = (bar: Element): readonly HTMLElement[] =>
   Array.filter(
@@ -134,7 +134,7 @@ const ownedActions = (bar: Element): readonly HTMLElement[] =>
     (action) =>
       isInBarItself(bar, action) &&
       isInBarsDialog(bar, action) &&
-      isOutsidePopover(action)
+      isInBarsPopover(bar, action)
   );
 
 const actionBeside = (
