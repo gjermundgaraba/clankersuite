@@ -41,7 +41,7 @@
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "effect": "~4.1.0",
+    "effect": "~4.2.0",
     "foldkit": ">=0.170.0 <0.172.0"
   }
 }
