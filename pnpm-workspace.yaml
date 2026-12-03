@@ -15,11 +15,11 @@ catalog:
   "@codemirror/merge": 6.13.0
   "@codemirror/state": 6.7.6
   "@codemirror/view": 6.44.2
-  "@effect/platform-browser": 4.1.7
-  "@effect/platform-node": 4.1.7
-  "@effect/platform-node-shared": 4.1.7
-  "@effect/tsgo": 0.74.1
-  "@effect/vitest": 4.1.7
+  "@effect/platform-browser": 4.2.0
+  "@effect/platform-node": 4.2.0
+  "@effect/platform-node-shared": 4.2.0
+  "@effect/tsgo": 0.74.4
+  "@effect/vitest": 4.2.0
   "@foldkit/markdown": 0.15.1
   "@foldkit/oxlint-plugin": 0.15.4
   "@foldkit/ui": 0.171.0
@@ -31,7 +31,7 @@ catalog:
   "@terrazzo/plugin-css": 2.11.0
   "@types/node": 26.6.11
   diff: 9.0.0
-  effect: 4.1.7
+  effect: 4.2.0
   foldkit: 0.171.0
   happy-dom: 21.0.4
   playwright: 1.65.1
@@ -42,6 +42,7 @@ catalog:
   vitest: 5.1.1
 overrides:
   vite@*: "catalog:"
+  "@effect/platform-browser": "catalog:"
   "@effect/platform-node": "catalog:"
   "@effect/platform-node-shared": "catalog:"
   vitest@*: "catalog:"
@@ -50,6 +51,11 @@ peerDependencyRules:
     - vitest
   allowedVersions:
     vitest: "*"
+    # Foldkit peers effect ~4.1.0 and runs on 4.2; drop these once it peers ~4.2.
+    foldkit>effect: ~4.2.0
+    "@foldkit/ui>effect": ~4.2.0
+    "@foldkit/markdown>effect": ~4.2.0
+    "@foldkit/vite-plugin>effect": ~4.2.0
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - vite-plus
